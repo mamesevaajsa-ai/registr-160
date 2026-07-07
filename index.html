@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Регистрация обращения — Служба 160</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #dde3e8;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --accent: #128c7e;
+    --accent-dark: #0e6f64;
+    --whatsapp: #25d366;
+    --whatsapp-dark: #1ea952;
+    --danger: #d64545;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 12px; color: var(--muted); }
+  label .req { color: var(--danger); }
+  input, textarea {
+    font: inherit;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(18,140,126,.12);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .preview-box textarea {
+    min-height: 170px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    background: #fafbfc;
+    white-space: pre-wrap;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s ease;
+  }
+  #sendBtn { background: var(--whatsapp); color: #fff; flex: 1; justify-content: center; }
+  #sendBtn:hover { background: var(--whatsapp-dark); }
+  #copyBtn { background: #eef1f3; color: var(--text); }
+  #copyBtn:hover { background: #e3e7ea; }
+  .status {
+    margin-top: 10px;
+    font-size: 13px;
+    min-height: 18px;
+  }
+  .status.ok { color: var(--accent-dark); }
+  .status.err { color: var(--danger); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Регистрация обращения — Служба 160</h1>
+  <div class="subtitle">Заполните форму один раз — текст для WhatsApp и строка в таблице сформируются автоматически.</div>
+
+  <form id="reqForm" autocomplete="off">
+    <div class="card">
+      <h2>Абонент</h2>
+      <div class="grid">
+        <div class="field full">
+          <label>ФИО <span class="req">*</span></label>
+          <input type="text" id="fio" required placeholder="Канабекова Гульжаухар Турсынбековна">
+        </div>
+        <div class="field">
+          <label>ИИН <span class="req">*</span></label>
+          <input type="text" id="iin" required inputmode="numeric" placeholder="860209401950" maxlength="12">
+        </div>
+        <div class="field">
+          <label>ЛС (лицевой счёт) <span class="req">*</span></label>
+          <input type="text" id="ls" required inputmode="numeric" placeholder="12712035">
+        </div>
+        <div class="field">
+          <label>Филиал <span class="req">*</span></label>
+          <input type="text" id="filial" required list="filialList" placeholder="Алматинская ОДТ">
+          <datalist id="filialList">
+            <option value="Алматинская ОДТ">
+            <option value="Астанинская ОДТ">
+            <option value="Шымкентская ОДТ">
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Контактный телефон <span class="req">*</span></label>
+          <input type="text" id="phone" required inputmode="tel" placeholder="77476715493">
+        </div>
+        <div class="field full">
+          <label>Адрес <span class="req">*</span></label>
+          <input type="text" id="address" required placeholder="с.Жандосово, ул. Омарова, дом 218">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Заказ</h2>
+      <div class="grid">
+        <div class="field">
+          <label>№ заказа <span class="req">*</span></label>
+          <input type="text" id="orderNo" required inputmode="numeric" placeholder="88130156">
+        </div>
+        <div class="field">
+          <label>Тип заказа <span class="req">*</span></label>
+          <input type="text" id="orderType" required list="orderTypeList" placeholder="Установка">
+          <datalist id="orderTypeList">
+            <option value="Установка">
+            <option value="Замена оборудования">
+            <option value="Ремонт">
+            <option value="Демонтаж">
+            <option value="Консультация">
+          </datalist>
+        </div>
+        <div class="field full">
+          <label>Статус заказа <span class="req">*</span></label>
+          <input type="text" id="orderStatus" required list="orderStatusList" placeholder="Передан в OSM">
+          <datalist id="orderStatusList">
+            <option value="Передан в OSM">
+            <option value="В работе">
+            <option value="Выполнен">
+            <option value="Отменён">
+          </datalist>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Обращение</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Дата обращения <span class="req">*</span></label>
+          <input type="text" id="reqDate" required placeholder="30.06.26">
+        </div>
+        <div class="field full">
+          <label>Текст обращения <span class="req">*</span></label>
+          <textarea id="reqText" required placeholder="Свободный текст обращения"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card preview-box">
+      <h2>Предпросмотр сообщения для WhatsApp</h2>
+      <textarea id="preview" readonly></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="sendBtn">Отправить в WhatsApp и записать в таблицу</button>
+      <button type="button" id="copyBtn">Скопировать текст</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="hint">Ввод в CRM 2.0 выполняется отдельно, как и раньше.</div>
+  </form>
+</div>
+
+<script>
+  // Заполнить после разворачивания Google Apps Script (см. google_apps_script.js)
+  const GOOGLE_SCRIPT_URL = "";
+
+  const ids = ['fio','iin','ls','filial','address','phone','orderNo','orderType','orderStatus','reqDate','reqText'];
+  const fields = {};
+  ids.forEach(id => fields[id] = document.getElementById(id));
+
+  const preview = document.getElementById('preview');
+  const statusEl = document.getElementById('status');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayFormatted() {
+    const d = new Date();
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}`;
+  }
+  fields.reqDate.value = todayFormatted();
+
+  function buildMessage() {
+    return [
+      fields.fio.value.trim(),
+      `ИИН ${fields.iin.value.trim()}`,
+      `ЛС ${fields.ls.value.trim()}    ${fields.filial.value.trim()}`,
+      fields.address.value.trim(),
+      `кт ${fields.phone.value.trim()}`,
+      `Заказ №: ${fields.orderNo.value.trim()}`,
+      `Тип заказа: ${fields.orderType.value.trim()}`,
+      `Статус заказа: ${fields.orderStatus.value.trim()}`,
+      `${fields.reqDate.value.trim()} ${fields.reqText.value.trim()}`
+    ].join('\n');
+  }
+
+  function updatePreview() {
+    preview.value = buildMessage();
+  }
+  ids.forEach(id => fields[id].addEventListener('input', updatePreview));
+  updatePreview();
+
+  function setStatus(text, type) {
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function validate() {
+    for (const id of ids) {
+      if (!fields[id].value.trim()) {
+        fields[id].focus();
+        setStatus('Заполните обязательное поле: ' + (fields[id].previousElementSibling ? fields[id].previousElementSibling.textContent.replace('*','').trim() : id), 'err');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function sendToSheet() {
+    if (!GOOGLE_SCRIPT_URL) return 'no-url';
+    const params = new URLSearchParams({
+      date: fields.reqDate.value.trim(),
+      fio: fields.fio.value.trim(),
+      iin: fields.iin.value.trim(),
+      ls: fields.ls.value.trim(),
+      filial: fields.filial.value.trim(),
+      address: fields.address.value.trim(),
+      phone: fields.phone.value.trim(),
+      orderNo: fields.orderNo.value.trim(),
+      orderType: fields.orderType.value.trim(),
+      orderStatus: fields.orderStatus.value.trim(),
+      comment: fields.reqText.value.trim()
+    });
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
+      });
+      return 'ok';
+    } catch (e) {
+      return 'error';
+    }
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', async () => {
+    if (!validate()) return;
+    updatePreview();
+    setStatus('Отправка…');
+
+    const result = await sendToSheet();
+    const text = encodeURIComponent(preview.value);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+
+    if (result === 'ok') {
+      setStatus('Сообщение открыто в WhatsApp, строка отправлена в таблицу.', 'ok');
+    } else if (result === 'no-url') {
+      setStatus('Сообщение открыто в WhatsApp. Запись в таблицу не настроена (не указан GOOGLE_SCRIPT_URL).', 'err');
+    } else {
+      setStatus('Сообщение открыто в WhatsApp, но запись в таблицу не удалась.', 'err');
+    }
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    updatePreview();
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      setStatus('Текст скопирован в буфер обмена.', 'ok');
+    } catch (e) {
+      preview.select();
+      document.execCommand('copy');
+      setStatus('Текст скопирован в буфер обмена.', 'ok');
+    }
+  });
+</script>
+</body>
+</html>
