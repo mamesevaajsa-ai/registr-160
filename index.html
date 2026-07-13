@@ -150,6 +150,10 @@
       <h2>Заказ</h2>
       <div class="grid">
         <div class="field">
+          <label>Дата заказа <span class="req">*</span></label>
+          <input type="text" id="orderDate" required placeholder="30.06.26">
+        </div>
+        <div class="field">
           <label>№ заказа <span class="req">*</span></label>
           <input type="text" id="orderNo" required inputmode="numeric" placeholder="88130156">
         </div>
@@ -191,6 +195,28 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2>ДИР</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Дата обработки</label>
+          <input type="text" id="dirProcessDate" placeholder="30.06.26">
+        </div>
+        <div class="field">
+          <label>Отменён</label>
+          <input type="text" id="dirCancelled" placeholder="нет">
+        </div>
+        <div class="field full">
+          <label>Свободный текст</label>
+          <textarea id="dirFreeText" placeholder="Свободный текст ДИР"></textarea>
+        </div>
+        <div class="field full">
+          <label>Срок обработки (Дата заказа → ДИР Дата обработки)</label>
+          <input type="text" id="processingDuration" readonly>
+        </div>
+      </div>
+    </div>
+
     <div class="card preview-box">
       <h2>Предпросмотр сообщения для WhatsApp</h2>
       <textarea id="preview" readonly></textarea>
@@ -209,9 +235,12 @@
   // Заполнить после разворачивания Google Apps Script (см. google_apps_script.js)
   const GOOGLE_SCRIPT_URL = "";
 
-  const ids = ['fio','iin','ls','filial','address','phone','orderNo','orderType','orderStatus','reqDate','reqText'];
+  const ids = ['fio','iin','ls','filial','phone','address','orderDate','orderNo','orderType','orderStatus','reqDate','reqText'];
+  const optionalIds = ['dirProcessDate','dirCancelled','dirFreeText'];
+  const allIds = ids.concat(optionalIds);
   const fields = {};
-  ids.forEach(id => fields[id] = document.getElementById(id));
+  allIds.forEach(id => fields[id] = document.getElementById(id));
+  const duration = document.getElementById('processingDuration');
 
   const preview = document.getElementById('preview');
   const statusEl = document.getElementById('status');
@@ -231,17 +260,43 @@
       fields.address.value.trim(),
       `кт ${fields.phone.value.trim()}`,
       `Заказ №: ${fields.orderNo.value.trim()}`,
+      `Дата заказа: ${fields.orderDate.value.trim()}`,
       `Тип заказа: ${fields.orderType.value.trim()}`,
       `Статус заказа: ${fields.orderStatus.value.trim()}`,
-      `${fields.reqDate.value.trim()} ${fields.reqText.value.trim()}`
+      `${fields.reqDate.value.trim()} ${fields.reqText.value.trim()}`,
+      `ДИР Дата обработки: ${fields.dirProcessDate.value.trim()}`,
+      `ДИР Отменён: ${fields.dirCancelled.value.trim()}`,
+      `ДИР: ${fields.dirFreeText.value.trim()}`
     ].join('\n');
   }
 
   function updatePreview() {
     preview.value = buildMessage();
   }
-  ids.forEach(id => fields[id].addEventListener('input', updatePreview));
+
+  function parseDate(str) {
+    const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(str.trim());
+    if (!m) return null;
+    let year = parseInt(m[3], 10);
+    if (year < 100) year += 2000;
+    const d = new Date(year, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function updateDuration() {
+    const start = parseDate(fields.orderDate.value);
+    const end = parseDate(fields.dirProcessDate.value);
+    if (!start || !end) {
+      duration.value = '';
+      return;
+    }
+    const days = Math.round((end - start) / 86400000);
+    duration.value = days < 0 ? `${days} дн. (дата обработки раньше даты заказа)` : `${days} дн.`;
+  }
+
+  allIds.forEach(id => fields[id].addEventListener('input', () => { updatePreview(); updateDuration(); }));
   updatePreview();
+  updateDuration();
 
   function setStatus(text, type) {
     statusEl.textContent = text;
@@ -263,16 +318,20 @@
     if (!GOOGLE_SCRIPT_URL) return 'no-url';
     const params = new URLSearchParams({
       date: fields.reqDate.value.trim(),
+      orderDate: fields.orderDate.value.trim(),
+      filial: fields.filial.value.trim(),
       fio: fields.fio.value.trim(),
+      address: fields.address.value.trim(),
       iin: fields.iin.value.trim(),
       ls: fields.ls.value.trim(),
-      filial: fields.filial.value.trim(),
-      address: fields.address.value.trim(),
       phone: fields.phone.value.trim(),
       orderNo: fields.orderNo.value.trim(),
       orderType: fields.orderType.value.trim(),
       orderStatus: fields.orderStatus.value.trim(),
-      comment: fields.reqText.value.trim()
+      comment: fields.reqText.value.trim(),
+      dirProcessDate: fields.dirProcessDate.value.trim(),
+      dirCancelled: fields.dirCancelled.value.trim(),
+      dirFreeText: fields.dirFreeText.value.trim()
     });
     try {
       await fetch(GOOGLE_SCRIPT_URL, {

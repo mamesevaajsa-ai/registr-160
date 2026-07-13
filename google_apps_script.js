@@ -43,16 +43,20 @@ function appendRow(params) {
 
   sheet.appendRow([
     params.date || '',
+    params.orderDate || '',
+    params.filial || '',
     params.fio || '',
+    params.address || '',
     params.iin || '',
     params.ls || '',
-    params.filial || '',
-    params.address || '',
     params.phone || '',
     params.orderNo || '',
     params.orderType || '',
     params.orderStatus || '',
     params.comment || '',
+    params.dirProcessDate || '',
+    params.dirCancelled || '',
+    params.dirFreeText || '',
     timestamp
   ]);
 }
